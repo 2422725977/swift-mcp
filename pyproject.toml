@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "swiftmcp"
+version = "0.1.0"
+description = "SwiftMCP (1.7B / 4B / 8B): Zero-Hallucination Bilingual Local MCP & Agent Tool Router with <5ms 4-Layer Guardrail, 1-Shot Self-Repair & Missing-Param Clarification"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "xiain" }]
+dependencies = [
+    "pydantic>=2.7.0",
+    "fastjsonschema>=2.19.0",
+    "jsonschema>=4.22.0",
+    "fastapi>=0.111.0",
+    "uvicorn>=0.30.0",
+    "httpx>=0.27.0",
+    "datasets>=2.20.0",
+    "pyarrow>=16.0.0",
+    "huggingface_hub>=0.24.0",
+    "modal>=0.64.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+]
+
+[project.scripts]
+swiftmcp = "swiftmcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/swiftmcp"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
