@@ -83,14 +83,31 @@ def format_peer_prompt(
     return out_msgs
 
 
-def _parse_pythonic_bracket_calls(text: str) -> list[ToolCallItem] | None:
+def parse_toolace_bracket_calls(text: str) -> list[ToolCallItem] | None:
     start = text.find("[")
     end = text.rfind("]")
     if start == -1 or end == -1 or end <= start:
         return None
     snippet = text[start : end + 1]
+
+    # ToolACE function names may contain spaces, slashes, or hyphens before '(' e.g. [Market Trends API(a="b")]
+    alias_map: dict[str, str] = {}
+    counter = 0
+
+    def _replace_fn_head(match: re.Match[str]) -> str:
+        nonlocal counter
+        prefix = match.group(1)
+        raw_fn = match.group(2).strip()
+        if not raw_fn or raw_fn in ("True", "False", "None"):
+            return match.group(0)
+        alias = f"__fn_{counter}__"
+        counter += 1
+        alias_map[alias] = raw_fn
+        return f"{prefix}{alias}("
+
+    sanitized = re.sub(r"(\[\s*|,\s*)([A-Za-z0-9_.\-/ ]+?)\s*\(", _replace_fn_head, snippet)
     try:
-        tree = ast.parse(snippet, mode="eval")
+        tree = ast.parse(sanitized, mode="eval")
     except SyntaxError:
         return None
     if not isinstance(tree.body, ast.List):
@@ -100,7 +117,7 @@ def _parse_pythonic_bracket_calls(text: str) -> list[ToolCallItem] | None:
         if not isinstance(elt, ast.Call):
             return None
         if isinstance(elt.func, ast.Name):
-            fn_name = elt.func.id
+            fn_name = alias_map.get(elt.func.id, elt.func.id)
         elif isinstance(elt.func, ast.Attribute):
             parts: list[str] = []
             cur: ast.AST = elt.func
@@ -108,7 +125,7 @@ def _parse_pythonic_bracket_calls(text: str) -> list[ToolCallItem] | None:
                 parts.append(cur.attr)
                 cur = cur.value
             if isinstance(cur, ast.Name):
-                parts.append(cur.id)
+                parts.append(alias_map.get(cur.id, cur.id))
             fn_name = ".".join(reversed(parts))
         else:
             return None
@@ -199,7 +216,7 @@ def parse_peer_native_output(peer_family: PeerFamily | str, raw_text: str) -> tu
                 pass
 
         # 3. ToolACE Pythonic [func(k=v)] syntax
-        py_calls = _parse_pythonic_bracket_calls(cand_s)
+        py_calls = parse_toolace_bracket_calls(cand_s)
         if py_calls:
             return RouterDecision(action="tool_call", tool_calls=py_calls), True
 
