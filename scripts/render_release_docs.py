@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render bilingual README.md, README_zh.md, and per-size Hugging Face Model Cards from verified JSON reports."""
+"""Render bilingual README.md, README_zh.md, and variant-tailored Hugging Face Model Cards from verified JSON reports."""
 
 from __future__ import annotations
 
@@ -10,10 +10,47 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 BASE_MAP = {
-    "1.7b": ("Qwen/Qwen3-1.7B", "Qwen3--1.7B", "SwiftMCP-1.7B"),
-    "4b": ("Qwen/Qwen3-4B-Instruct-2507", "Qwen3--4B--Instruct--2507", "SwiftMCP-4B"),
-    "8b": ("Qwen/Qwen3-8B", "Qwen3--8B", "SwiftMCP-8B"),
+    "1.7b": (
+        "Qwen/Qwen3-1.7B",
+        "Qwen3--1.7B",
+        "SwiftMCP-1.7B",
+        "qwen3_1_7b_base",
+        "~1.03 GB Resident Sidecar Tier",
+        "WARP80 (0.80 SFT + 0.20 RPO-DPO)",
+        64,
+        128,
+    ),
+    "4b": (
+        "Qwen/Qwen3-4B-Instruct-2507",
+        "Qwen3--4B--Instruct--2507",
+        "SwiftMCP-4B",
+        "qwen3_4b_2507_base",
+        "256K Context Sweet-Spot Workhorse Tier",
+        "RPO-DPO (rpo_alpha=0.50)",
+        64,
+        128,
+    ),
+    "8b": (
+        "Qwen/Qwen3-8B",
+        "Qwen3--8B",
+        "SwiftMCP-8B",
+        "qwen3_8b_base",
+        "#1 Flagship Multi-Server Orchestrator Tier",
+        "RPO-DPO (rpo_alpha=0.50)",
+        48,
+        96,
+    ),
 }
+
+
+def _fmt_delta(new_val: float, base_val: float, *, lower_is_better: bool = False) -> str:
+    diff = new_val - base_val
+    if abs(diff) < 1e-6:
+        return "`0.00%`"
+    good = (diff < 0) if lower_is_better else (diff > 0)
+    sign = "+" if diff > 0 else ""
+    txt = f"{sign}{diff:.2f}%"
+    return f"**`{txt}`**" if good else f"`{txt}`"
 
 
 def _build_leaderboard_md(bench: dict[str, Any], zh: bool = False) -> str:
@@ -81,8 +118,46 @@ def _build_leaderboard_md(bench: dict[str, Any], zh: bool = False) -> str:
     body = []
     for idx, (_, line) in enumerate(rows, 1):
         medal = "🥇 #1" if idx == 1 else ("🥈 #2" if idx == 2 else ("🥉 #3" if idx == 3 else f"#{idx}"))
-        body.append(f"| {medal} " + line[1:])
+        body.append(f"| {medal} {line}")
     return header + "\n" + "\n".join(body)
+
+
+def _build_model_scorecard(sz: str, bench: dict[str, Any]) -> str:
+    base_id, _, label, base_slug, _, _, _, _ = BASE_MAP[sz]
+    m = bench["swiftmcp"][sz]
+    sys_b = m["system_guardrail_1shot"]["bfcl_600"]
+    sys_l = m["system_guardrail_1shot"]["live_mcp_360"]
+    std_b = m["standalone"]["bfcl_600"]
+    std_l = m["standalone"]["live_mcp_360"]
+
+    base_comp = bench["competitors"][base_slug]["track1_native_tool"]
+    bb = base_comp["bfcl_600"]
+    bl = base_comp["live_mcp_360"]
+
+    metrics = [
+        ("Live-MCP-360 Overall Accuracy", sys_l["live_mcp_overall_acc"], std_l["live_mcp_overall_acc"], bl["live_mcp_overall_acc"], False),
+        ("Live-MCP Execution Equivalence (`EX`)", sys_l["live_mcp_ex"], std_l["live_mcp_ex"], bl["live_mcp_ex"], False),
+        ("English MCP Execution (`EN EX`)", sys_l["en_ex"], std_l["en_ex"], bl["en_ex"], False),
+        ("Chinese Cross-Lingual MCP (`ZH EX`)", sys_l["zh_ex"], std_l["zh_ex"], bl["zh_ex"], False),
+        ("Same-Domain Namespace Trap `EX`", sys_l["namespace_trap_ex"], std_l["namespace_trap_ex"], bl["namespace_trap_ex"], False),
+        ("Missing-Parameter Clarification `F1`", sys_l["clarify_f1"], std_l["clarify_f1"], bl["clarify_f1"], False),
+        ("Exact `missing_params` Key Match", sys_l["missing_params_exact"], std_l["missing_params_exact"], bl["missing_params_exact"], False),
+        ("BFCL-600 Official Stratified Overall", sys_b["bfcl_overall_acc"], std_b["bfcl_overall_acc"], bb["bfcl_overall_acc"], False),
+        ("BFCL Irrelevance Abstention Accuracy", sys_b["bfcl_irrelevance_acc"], std_b["bfcl_irrelevance_acc"], bb["bfcl_irrelevance_acc"], False),
+        ("False Refusal Rate *(lower is better)*", sys_l["false_refusal_rate"], std_l["false_refusal_rate"], bl["false_refusal_rate"], True),
+        ("Placeholder Leak Rate *(lower is better)*", sys_l["placeholder_leak_rate"], std_l["placeholder_leak_rate"], bl["placeholder_leak_rate"], True),
+        ("4-Layer Guardrail Pass Rate", sys_l["guardrail_valid_pct"], std_l["guardrail_valid_pct"], bl["guardrail_valid_pct"], False),
+    ]
+
+    lines = [
+        f"| Benchmark Metric | **{label} (+Guardrail+1Shot)** | {label} (Standalone) | `{base_id}` (Track 1 Native) | Δ vs. Upstream Base |",
+        "| :--- | :---: | :---: | :---: | :---: |",
+    ]
+    for name, v_sys, v_std, v_base, lower_better in metrics:
+        lines.append(
+            f"| {name} | **{v_sys:.2f}%** | {v_std:.2f}% | {v_base:.2f}% | {_fmt_delta(v_sys, v_base, lower_is_better=lower_better)} |"
+        )
+    return "\n".join(lines)
 
 
 def _build_pareto_table(pareto: dict[str, Any]) -> str:
@@ -125,6 +200,127 @@ def _build_checksum_matrix(checksums: dict[str, Any], filter_label: str | None =
     return "\n".join(rows)
 
 
+def _build_gguf_quickstart_block(sz: str, label: str, checksum_rows: str) -> str:
+    return f"""## 📦 GGUF Quantizations, Hardware Matrix & SHA-256 Checksums
+
+> Need the raw PEFT LoRA adapter for Python fine-tuning or custom vLLM merging? See the sibling repository **[`xiain/{label}-LoRA`](https://huggingface.co/xiain/{label}-LoRA)**.
+
+| File | Quantization | Size | Recommended Hardware | Verified SHA-256 |
+| :--- | :---: | :---: | :--- | :--- |
+{checksum_rows}
+
+---
+
+## 🚀 Quickstart (Ollama · Dify · n8n · `llama.cpp` · CLI)
+
+### 1. Run in One Command with Ollama
+```bash
+# Recommended balanced 4-bit quantization:
+ollama run hf.co/xiain/{label}-GGUF:Q4_K_M
+
+# Near-lossless 8-bit quantization:
+ollama run hf.co/xiain/{label}-GGUF:Q8_0
+```
+
+### 2. Drop-In OpenAI Guardrail Proxy for Dify & n8n (`stream=True` SSE + 1-Shot Repair)
+```bash
+git clone https://github.com/2422725977/swift-mcp.git && cd swift-mcp
+uv sync
+SWIFTMCP_BACKEND_URL="http://127.0.0.1:11434" \\
+SWIFTMCP_MODEL="hf.co/xiain/{label}-GGUF:Q4_K_M" \\
+  uv run uvicorn serve.api_gateway:app --host 0.0.0.0 --port 8080
+```
+In **Dify** (`Settings -> Model Providers -> OpenAI-API-Compatible`) or **n8n** (`OpenAI Chat Model` attached to `AI Agent`), set Base URL to `http://localhost:8080/v1` and model name to `swiftmcp-{sz}`.
+
+### 3. `llama.cpp` (`llama-server` Native Inference)
+```bash
+llama-server -hf xiain/{label}-GGUF:Q4_K_M --port 8081 -c 32768 --temp 0
+```
+
+### 4. Zero-LLM `<5ms` Deterministic CLI Validator (`swiftmcp --check`)
+```bash
+uv run swiftmcp --check --tools-file tools.json \\
+  --decision '{{"action":"tool_call","tool_calls":[{{"name":"github__list_pulls","arguments":{{"owner":"vitejs","repo":"vite"}}}}]}}'
+```"""
+
+
+def _build_lora_quickstart_block(
+    sz: str,
+    base_id: str,
+    label: str,
+    winner_recipe: str,
+    lora_r: int,
+    lora_alpha: int,
+) -> str:
+    return f"""## 🧩 PEFT LoRA Adapter Specifications
+
+> Looking for ready-to-run `Q4_K_M` & `Q8_0` GGUF weights for **Ollama** or **`llama.cpp`**? Use the sibling repository **[`xiain/{label}-GGUF`](https://huggingface.co/xiain/{label}-GGUF)**.
+
+| Property | Value |
+| :--- | :--- |
+| **Upstream Base Model** | [`{base_id}`](https://huggingface.co/{base_id}) (`Apache-2.0`) |
+| **Adapter Format** | Hugging Face `peft` (`adapter_model.safetensors` + bundled ChatML tokenizer) |
+| **Selected Pareto Winner** | `{winner_recipe}` |
+| **LoRA Rank / Alpha / Dropout** | `r = {lora_r}`, `lora_alpha = {lora_alpha}`, `lora_dropout = 0.0` |
+| **Target Modules** | `q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj` |
+| **Chat Template** | Pure ChatML (`<think>` disabled for zero routing latency) |
+| **Max Training Context** | `3,072` tokens (`16–32` concurrent MCP tool schemas + multi-turn observations) |
+
+---
+
+## 🚀 Quickstart (`transformers` + `peft` & Dify / n8n Gateway)
+
+### 1. Python Inference (`transformers` + `peft`)
+```python
+import torch
+from peft import PeftModel
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from swiftmcp.schema import build_router_messages, parse_router_output
+
+base = AutoModelForCausalLM.from_pretrained(
+    "{base_id}",
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+)
+model = PeftModel.from_pretrained(base, "xiain/{label}-LoRA")
+model.eval()
+tok = AutoTokenizer.from_pretrained("xiain/{label}-LoRA")
+
+tools = [
+    {{
+        "name": "orders__refund_order",
+        "description": "Issue an order refund",
+        "parameters": {{
+            "type": "object",
+            "properties": {{
+                "order_id": {{"type": "string"}},
+                "reason": {{"type": "string", "enum": ["damaged", "late_delivery"]}},
+            }},
+            "required": ["order_id", "reason"],
+        }},
+    }}
+]
+msgs = build_router_messages(tools, [{{"role": "user", "content": "帮我给商城订单 ORD-9001 办个退款"}}])
+prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+inputs = tok(prompt, return_tensors="pt").to(model.device)
+
+with torch.no_grad():
+    out = model.generate(**inputs, max_new_tokens=192, do_sample=False)
+
+raw_json = tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+decision = parse_router_output(raw_json)
+print(decision.model_dump_json(indent=2))
+# -> action="clarify", target_tool="orders__refund_order", missing_params=["reason"]
+```
+
+### 2. Merge Adapter to Standalone `fp16` / `bf16` Checkpoint (for vLLM / SGLang)
+```python
+merged = model.merge_and_unload()
+merged.save_pretrained("./{label}-merged")
+tok.save_pretrained("./{label}-merged")
+```"""
+
+
 def render_all() -> None:
     out_dir = REPO_ROOT / "outputs"
     pareto = json.loads((out_dir / "pareto_selection_report.json").read_text(encoding="utf-8"))
@@ -137,34 +333,68 @@ def render_all() -> None:
     pareto_md = _build_pareto_table(pareto)
     full_sha_md = _build_checksum_matrix(checksums)
 
-    # 1. Per-size HF Model Cards
-    for sz, (base_id, base_badge, label) in BASE_MAP.items():
+    # 1. Per-size Variant-Tailored HF Model Cards (GGUF & PEFT LoRA)
+    for sz, (base_id, base_badge, label, base_slug, tier_sub, winner_recipe, lora_r, lora_alpha) in BASE_MAP.items():
         m = bench["swiftmcp"][sz]
         sys_b = m["system_guardrail_1shot"]["bfcl_600"]
         sys_l = m["system_guardrail_1shot"]["live_mcp_360"]
-        card = (
+        std_b = m["standalone"]["bfcl_600"]
+        base_clarify = bench["competitors"][base_slug]["track1_native_tool"]["live_mcp_360"]["clarify_f1"]
+        delta_clarify = f"+{sys_l['clarify_f1'] - base_clarify:.2f}%"
+
+        scorecard_md = _build_model_scorecard(sz, bench)
+        checksum_rows = _build_checksum_matrix(checksums, filter_label=label)
+
+        common_card = (
             card_tmpl.replace("__BASE_MODEL__", base_id)
             .replace("__BASE_BADGE__", base_badge)
             .replace("__MODEL_LABEL__", label)
+            .replace("__TIER_SUBTITLE__", tier_sub)
+            .replace("__WINNER_RECIPE__", winner_recipe)
+            .replace("__PARETO_SCORE__", f"{m['composite_pareto_score']:.2f}")
             .replace("__BFCL_SYS_ACC__", f"{sys_b['bfcl_overall_acc']:.2f}")
+            .replace("__BFCL_STD_ACC__", f"{std_b['bfcl_overall_acc']:.2f}")
             .replace("__BFCL_AST_ACC__", f"{sys_b['bfcl_ast_call_acc']:.2f}")
             .replace("__BFCL_IRREL_ACC__", f"{sys_b['bfcl_irrelevance_acc']:.2f}")
+            .replace("__LIVE_OVERALL_ACC__", f"{sys_l['live_mcp_overall_acc']:.2f}")
             .replace("__LIVE_SYS_EX__", f"{sys_l['live_mcp_ex']:.2f}")
             .replace("__LIVE_ZH_EX__", f"{sys_l['zh_ex']:.2f}")
+            .replace("__NAMESPACE_EX__", f"{sys_l['namespace_trap_ex']:.2f}")
             .replace("__CLARIFY_F1__", f"{sys_l['clarify_f1']:.2f}")
+            .replace("__DELTA_CLARIFY__", delta_clarify)
             .replace("__FALSE_REFUSAL__", f"{sys_l['false_refusal_rate']:.2f}")
             .replace("__PLACEHOLDER_LEAK__", f"{sys_l['placeholder_leak_rate']:.2f}")
             .replace("__STRICT_JSON__", f"{sys_l['strict_json_pct']:.2f}")
+            .replace("__SCORECARD_TABLE__", scorecard_md)
             .replace("__LEADERBOARD_TABLE__", lb_en)
-            .replace("__CHECKSUM_ROWS__", _build_checksum_matrix(checksums, filter_label=label))
+            .replace("__PARETO_TABLE__", pareto_md)
         )
-        (out_dir / f"HF_MODEL_CARD_{sz}.md").write_text(card, encoding="utf-8")
-        (out_dir / f"HF_MODEL_CARD_{sz}_gguf.md").write_text(card, encoding="utf-8")
-        lora_card = card.replace(
-            "pipeline_tag: text-generation\n",
-            "pipeline_tag: text-generation\nlibrary_name: peft\n",
-            1,
-        ).replace("- gguf\n", "- peft\n- lora\n", 1)
+
+        gguf_card = (
+            common_card.replace("__REPO_TITLE__", f"{label}-GGUF")
+            .replace("__EXTRA_YAML_LINES__", "quantized_by: xiain\n")
+            .replace("__FORMAT_TAGS__", "- gguf\n- llama-cpp\n- ollama\n")
+            .replace("__SIBLING_BADGE_LABEL__", "PEFT%20LoRA")
+            .replace("__SIBLING_BADGE_VALUE__", f"{label.replace('-', '--')}--LoRA")
+            .replace("__SIBLING_REPO__", f"{label}-LoRA")
+            .replace("__ARTIFACT_AND_QUICKSTART_BLOCK__", _build_gguf_quickstart_block(sz, label, checksum_rows))
+        )
+
+        lora_card = (
+            common_card.replace("__REPO_TITLE__", f"{label}-LoRA")
+            .replace("__EXTRA_YAML_LINES__", "library_name: peft\nbase_model_relation: adapter\n")
+            .replace("__FORMAT_TAGS__", "- peft\n- lora\n- transformers\n")
+            .replace("__SIBLING_BADGE_LABEL__", "GGUF%20Weights")
+            .replace("__SIBLING_BADGE_VALUE__", f"{label.replace('-', '--')}--GGUF")
+            .replace("__SIBLING_REPO__", f"{label}-GGUF")
+            .replace(
+                "__ARTIFACT_AND_QUICKSTART_BLOCK__",
+                _build_lora_quickstart_block(sz, base_id, label, winner_recipe, lora_r, lora_alpha),
+            )
+        )
+
+        (out_dir / f"HF_MODEL_CARD_{sz}.md").write_text(gguf_card, encoding="utf-8")
+        (out_dir / f"HF_MODEL_CARD_{sz}_gguf.md").write_text(gguf_card, encoding="utf-8")
         (out_dir / f"HF_MODEL_CARD_{sz}_lora.md").write_text(lora_card, encoding="utf-8")
 
     m4 = bench["swiftmcp"]["4b"]["system_guardrail_1shot"]
@@ -177,7 +407,7 @@ def render_all() -> None:
 # ⚡ SwiftMCP (1.7B · 4B · 8B)
 
 **Zero-Hallucination Bilingual Local MCP & Agent Tool Router (`Apache-2.0`) + `<5ms` 4-Layer Guardrail Gateway**  
-*Starts at ~1.05 GB · Drop-In OpenAI `/v1/chat/completions` Proxy for Dify, n8n, Ollama & llama.cpp*
+*Starts at ~1.03 GB · Drop-In OpenAI `/v1/chat/completions` Proxy for Dify, n8n, Ollama & llama.cpp*
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 [![1.7B GGUF](https://img.shields.io/badge/%F0%9F%A4%97%20GGUF-SwiftMCP--1.7B-yellow)](https://huggingface.co/xiain/SwiftMCP-1.7B-GGUF)
@@ -324,8 +554,9 @@ msgs = build_router_messages([
     {{"name": "github__list_pulls", "description": "List PRs", "parameters": {{"type": "object", "properties": {{"owner": {{"type": "string"}}, "repo": {{"type": "string"}}}}, "required": ["owner", "repo"]}}}}
 ], [{{"role": "user", "content": "List open PRs in vitejs/vite"}}])
 prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-out = model.generate(**tok(prompt, return_tensors="pt").to(model.device), max_new_tokens=192, do_sample=False)
-print(tok.decode(out[0], skip_special_tokens=True))
+inputs = tok(prompt, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=192, do_sample=False)
+print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 
 ---
@@ -377,7 +608,7 @@ swift-mcp/
 # ⚡ SwiftMCP (1.7B · 4B · 8B)
 
 **零幻觉中英双语本地 MCP 与 Agent 工具路由模型家族（100% `Apache-2.0` 可商用）+ `<5ms` 四层确定性守护网关**  
-*最低仅 ~1.05 GB 内存常驻 · 原生兼容 Dify / n8n / Ollama / llama.cpp OpenAI `tools` 流式与非流式接口*
+*最低仅 ~1.03 GB 内存常驻 · 原生兼容 Dify / n8n / Ollama / llama.cpp OpenAI `tools` 流式与非流式接口*
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 [![1.7B GGUF](https://img.shields.io/badge/%F0%9F%A4%97%20GGUF-SwiftMCP--1.7B-yellow)](https://huggingface.co/xiain/SwiftMCP-1.7B-GGUF)
@@ -513,8 +744,9 @@ msgs = build_router_messages([
     {{"name": "github__list_pulls", "description": "List PRs", "parameters": {{"type": "object", "properties": {{"owner": {{"type": "string"}}, "repo": {{"type": "string"}}}}, "required": ["owner", "repo"]}}}}
 ], [{{"role": "user", "content": "帮我列出 vitejs/vite 仓库的 PR"}}])
 prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-out = model.generate(**tok(prompt, return_tensors="pt").to(model.device), max_new_tokens=192, do_sample=False)
-print(tok.decode(out[0], skip_special_tokens=True))
+inputs = tok(prompt, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=192, do_sample=False)
+print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 
 ---
@@ -538,6 +770,7 @@ print(tok.decode(out[0], skip_special_tokens=True))
 
 1. **专精路由而非长文创作**：SwiftMCP 关闭了 `<think>` 推理块以换取毫秒级工具路由与零幻觉参数提取；若需在工具执行后撰写万字长文报告，可在网关配置 `SWIFTMCP_FINAL_LLM_URL` 自动将总结阶段交由主对话大模型生成。
 2. **超大工具池边界（单轮 `>40` 个工具）**：训练序列长度为 `3,072`（重点覆盖单轮 `16–32` 个并发 MCP 工具）；当挂载上百个工具时建议按业务域拆分 Agent 或前置 Top-30 工具检索。
+3. **单权重直出 vs. 守护网关模式**：直接通过 Ollama 加载 GGUF 即可输出完整 `RouterDecision` JSON 契约；接入 `serve/api_gateway.py` 后可进一步解锁 `<5ms` 四层静态门禁、1-Shot 自动纠偏与原生 OpenAI `tool_calls` 流式 SSE 转换。
 
 ```bibtex
 @misc{{swiftmcp2026,
@@ -551,7 +784,7 @@ print(tok.decode(out[0], skip_special_tokens=True))
 
     (REPO_ROOT / "README.md").write_text(readme_en, encoding="utf-8")
     (REPO_ROOT / "README_zh.md").write_text(readme_zh, encoding="utf-8")
-    print("[DOCS] Rendered README.md, README_zh.md, and outputs/HF_MODEL_CARD_{1.7b,4b,8b}.md successfully!")
+    print("[DOCS] Rendered README.md, README_zh.md, and outputs/HF_MODEL_CARD_{1.7b,4b,8b}_{gguf,lora}.md successfully!")
 
 
 if __name__ == "__main__":

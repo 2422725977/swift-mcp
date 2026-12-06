@@ -3,7 +3,7 @@
 # ⚡ SwiftMCP (1.7B · 4B · 8B)
 
 **Zero-Hallucination Bilingual Local MCP & Agent Tool Router (`Apache-2.0`) + `<5ms` 4-Layer Guardrail Gateway**  
-*Starts at ~1.05 GB · Drop-In OpenAI `/v1/chat/completions` Proxy for Dify, n8n, Ollama & llama.cpp*
+*Starts at ~1.03 GB · Drop-In OpenAI `/v1/chat/completions` Proxy for Dify, n8n, Ollama & llama.cpp*
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 [![1.7B GGUF](https://img.shields.io/badge/%F0%9F%A4%97%20GGUF-SwiftMCP--1.7B-yellow)](https://huggingface.co/xiain/SwiftMCP-1.7B-GGUF)
@@ -65,18 +65,18 @@ Evaluated across **`960` held-out test cases** (`0` training prompt overlap cryp
 
 | Rank | Model / System | Eval Track | BFCL-600 Overall | Live-MCP-360 Overall | Live-MCP `EX` | Chinese `ZH EX` | Clarify `F1` | False Refusal | Strict JSON % | `bs=1` `p50` |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 🥇 #1  **SwiftMCP-8B (+Guardrail+1Shot)** | Track 2 (`System`) | **81.17%** | **97.50%** | **100.00%** | **100.00%** | **88.31%** | 0.00% | 100.00% | 9117 ms (T4) |
-| 🥈 #2  **SwiftMCP-8B (Standalone)** | Track 2 (`JSON`) | 80.67% | 97.50% | 100.00% | 100.00% | 88.31% | 0.00% | 100.00% | 9117 ms (T4) |
-| 🥉 #3  **SwiftMCP-4B (Standalone)** | Track 2 (`JSON`) | 80.67% | 96.94% | 98.08% | 96.15% | 86.08% | 1.92% | 100.00% | 7162 ms (T4) |
-| #4  **SwiftMCP-4B (+Guardrail+1Shot)** | Track 2 (`System`) | **79.83%** | **96.94%** | **98.08%** | **96.15%** | **86.08%** | 1.92% | 100.00% | 7162 ms (T4) |
-| #5  **SwiftMCP-1.7B (+Guardrail+1Shot)** | Track 2 (`System`) | **71.67%** | **92.78%** | **98.85%** | **99.23%** | **62.07%** | 0.77% | 99.72% | 3486 ms (T4) |
-| #6  **SwiftMCP-1.7B (Standalone)** | Track 2 (`JSON`) | 71.33% | 93.06% | 98.85% | 99.23% | 62.07% | 0.77% | 99.44% | 3486 ms (T4) |
-| #7  `MadeAgents Hammer2.1-3B` | Track 1 (`NativeTool`) | 77.33% | 80.83% | 80.38% | 79.23% | 70.97% *(T2: 0.0%)* | 15.00% | 86.94% *(T2)* | 1161 ms (A100) |
-| #8  `Salesforce Llama-xLAM-2-8B-fc-r` | Track 1 (`NativeTool`) | 80.00% | 76.67% | 82.69% | 83.08% | 13.95% *(T2: 0.0%)* | 0.38% | 61.67% *(T2)* | 946 ms (A100) |
-| #9  `Qwen3-8B (Base)` | Track 1 (`NativeTool`) | 78.67% | 76.94% | 83.46% | 83.08% | 0.00% *(T2: 20.8%)* | 0.00% | 100.00% *(T2)* | 1566 ms (A100) |
-| #10  `Qwen3-4B-Instruct-2507 (Base)` | Track 1 (`NativeTool`) | 80.17% | 75.28% | 80.38% | 80.00% | 9.52% *(T2: 40.0%)* | 2.31% | 100.00% *(T2)* | 1407 ms (A100) |
-| #11  `Qwen3-1.7B (Base)` | Track 1 (`NativeTool`) | 76.67% | 77.50% | 83.46% | 82.31% | 9.52% *(T2: 0.0%)* | 3.46% | 97.22% *(T2)* | 1029 ms (A100) |
-| #12  `Salesforce xLAM-2-3B-fc-r` | Track 1 (`NativeTool`) | 72.00% | 75.56% | 78.85% | 76.15% | 29.79% *(T2: 22.9%)* | 11.15% | 11.67% *(T2)* | 1145 ms (A100) |
+| 🥇 #1 | **SwiftMCP-8B (+Guardrail+1Shot)** | Track 2 (`System`) | **81.17%** | **97.50%** | **100.00%** | **100.00%** | **88.31%** | 0.00% | 100.00% | 9117 ms (T4) |
+| 🥈 #2 | **SwiftMCP-8B (Standalone)** | Track 2 (`JSON`) | 80.67% | 97.50% | 100.00% | 100.00% | 88.31% | 0.00% | 100.00% | 9117 ms (T4) |
+| 🥉 #3 | **SwiftMCP-4B (Standalone)** | Track 2 (`JSON`) | 80.67% | 96.94% | 98.08% | 96.15% | 86.08% | 1.92% | 100.00% | 7162 ms (T4) |
+| #4 | **SwiftMCP-4B (+Guardrail+1Shot)** | Track 2 (`System`) | **79.83%** | **96.94%** | **98.08%** | **96.15%** | **86.08%** | 1.92% | 100.00% | 7162 ms (T4) |
+| #5 | **SwiftMCP-1.7B (+Guardrail+1Shot)** | Track 2 (`System`) | **71.67%** | **92.78%** | **98.85%** | **99.23%** | **62.07%** | 0.77% | 99.72% | 3486 ms (T4) |
+| #6 | **SwiftMCP-1.7B (Standalone)** | Track 2 (`JSON`) | 71.33% | 93.06% | 98.85% | 99.23% | 62.07% | 0.77% | 99.44% | 3486 ms (T4) |
+| #7 | `MadeAgents Hammer2.1-3B` | Track 1 (`NativeTool`) | 77.33% | 80.83% | 80.38% | 79.23% | 70.97% *(T2: 0.0%)* | 15.00% | 86.94% *(T2)* | 1161 ms (A100) |
+| #8 | `Salesforce Llama-xLAM-2-8B-fc-r` | Track 1 (`NativeTool`) | 80.00% | 76.67% | 82.69% | 83.08% | 13.95% *(T2: 0.0%)* | 0.38% | 61.67% *(T2)* | 946 ms (A100) |
+| #9 | `Qwen3-8B (Base)` | Track 1 (`NativeTool`) | 78.67% | 76.94% | 83.46% | 83.08% | 0.00% *(T2: 20.8%)* | 0.00% | 100.00% *(T2)* | 1566 ms (A100) |
+| #10 | `Qwen3-4B-Instruct-2507 (Base)` | Track 1 (`NativeTool`) | 80.17% | 75.28% | 80.38% | 80.00% | 9.52% *(T2: 40.0%)* | 2.31% | 100.00% *(T2)* | 1407 ms (A100) |
+| #11 | `Qwen3-1.7B (Base)` | Track 1 (`NativeTool`) | 76.67% | 77.50% | 83.46% | 82.31% | 9.52% *(T2: 0.0%)* | 3.46% | 97.22% *(T2)* | 1029 ms (A100) |
+| #12 | `Salesforce xLAM-2-3B-fc-r` | Track 1 (`NativeTool`) | 72.00% | 75.56% | 78.85% | 76.15% | 29.79% *(T2: 22.9%)* | 11.15% | 11.67% *(T2)* | 1145 ms (A100) |
 
 <details>
 <summary><b>🔬 Post-Training Pareto Ablation (SFT vs. RPO-DPO vs. WARP) & Metric Glossary</b></summary>
@@ -181,8 +181,9 @@ msgs = build_router_messages([
     {"name": "github__list_pulls", "description": "List PRs", "parameters": {"type": "object", "properties": {"owner": {"type": "string"}, "repo": {"type": "string"}}, "required": ["owner", "repo"]}}
 ], [{"role": "user", "content": "List open PRs in vitejs/vite"}])
 prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-out = model.generate(**tok(prompt, return_tensors="pt").to(model.device), max_new_tokens=192, do_sample=False)
-print(tok.decode(out[0], skip_special_tokens=True))
+inputs = tok(prompt, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=192, do_sample=False)
+print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 
 ---

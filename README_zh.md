@@ -3,7 +3,7 @@
 # ⚡ SwiftMCP (1.7B · 4B · 8B)
 
 **零幻觉中英双语本地 MCP 与 Agent 工具路由模型家族（100% `Apache-2.0` 可商用）+ `<5ms` 四层确定性守护网关**  
-*最低仅 ~1.05 GB 内存常驻 · 原生兼容 Dify / n8n / Ollama / llama.cpp OpenAI `tools` 流式与非流式接口*
+*最低仅 ~1.03 GB 内存常驻 · 原生兼容 Dify / n8n / Ollama / llama.cpp OpenAI `tools` 流式与非流式接口*
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 [![1.7B GGUF](https://img.shields.io/badge/%F0%9F%A4%97%20GGUF-SwiftMCP--1.7B-yellow)](https://huggingface.co/xiain/SwiftMCP-1.7B-GGUF)
@@ -65,18 +65,18 @@ flowchart LR
 
 | 排名 | 模型 / 系统 | 评测轨道 | BFCL-600 总分 | Live-MCP-360 总分 | Live-MCP `EX` | 中文 `ZH EX` | 缺参追问 `F1` | 误拒率 | 严格契约率 | 单并发 `p50` |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 🥇 #1  **SwiftMCP-8B (+Guardrail+1Shot)** | Track 2 (`System`) | **81.17%** | **97.50%** | **100.00%** | **100.00%** | **88.31%** | 0.00% | 100.00% | 9117 ms (T4) |
-| 🥈 #2  **SwiftMCP-8B (Standalone)** | Track 2 (`JSON`) | 80.67% | 97.50% | 100.00% | 100.00% | 88.31% | 0.00% | 100.00% | 9117 ms (T4) |
-| 🥉 #3  **SwiftMCP-4B (Standalone)** | Track 2 (`JSON`) | 80.67% | 96.94% | 98.08% | 96.15% | 86.08% | 1.92% | 100.00% | 7162 ms (T4) |
-| #4  **SwiftMCP-4B (+Guardrail+1Shot)** | Track 2 (`System`) | **79.83%** | **96.94%** | **98.08%** | **96.15%** | **86.08%** | 1.92% | 100.00% | 7162 ms (T4) |
-| #5  **SwiftMCP-1.7B (+Guardrail+1Shot)** | Track 2 (`System`) | **71.67%** | **92.78%** | **98.85%** | **99.23%** | **62.07%** | 0.77% | 99.72% | 3486 ms (T4) |
-| #6  **SwiftMCP-1.7B (Standalone)** | Track 2 (`JSON`) | 71.33% | 93.06% | 98.85% | 99.23% | 62.07% | 0.77% | 99.44% | 3486 ms (T4) |
-| #7  `MadeAgents Hammer2.1-3B` | Track 1 (`NativeTool`) | 77.33% | 80.83% | 80.38% | 79.23% | 70.97% *(T2: 0.0%)* | 15.00% | 86.94% *(T2)* | 1161 ms (A100) |
-| #8  `Salesforce Llama-xLAM-2-8B-fc-r` | Track 1 (`NativeTool`) | 80.00% | 76.67% | 82.69% | 83.08% | 13.95% *(T2: 0.0%)* | 0.38% | 61.67% *(T2)* | 946 ms (A100) |
-| #9  `Qwen3-8B (Base)` | Track 1 (`NativeTool`) | 78.67% | 76.94% | 83.46% | 83.08% | 0.00% *(T2: 20.8%)* | 0.00% | 100.00% *(T2)* | 1566 ms (A100) |
-| #10  `Qwen3-4B-Instruct-2507 (Base)` | Track 1 (`NativeTool`) | 80.17% | 75.28% | 80.38% | 80.00% | 9.52% *(T2: 40.0%)* | 2.31% | 100.00% *(T2)* | 1407 ms (A100) |
-| #11  `Qwen3-1.7B (Base)` | Track 1 (`NativeTool`) | 76.67% | 77.50% | 83.46% | 82.31% | 9.52% *(T2: 0.0%)* | 3.46% | 97.22% *(T2)* | 1029 ms (A100) |
-| #12  `Salesforce xLAM-2-3B-fc-r` | Track 1 (`NativeTool`) | 72.00% | 75.56% | 78.85% | 76.15% | 29.79% *(T2: 22.9%)* | 11.15% | 11.67% *(T2)* | 1145 ms (A100) |
+| 🥇 #1 | **SwiftMCP-8B (+Guardrail+1Shot)** | Track 2 (`System`) | **81.17%** | **97.50%** | **100.00%** | **100.00%** | **88.31%** | 0.00% | 100.00% | 9117 ms (T4) |
+| 🥈 #2 | **SwiftMCP-8B (Standalone)** | Track 2 (`JSON`) | 80.67% | 97.50% | 100.00% | 100.00% | 88.31% | 0.00% | 100.00% | 9117 ms (T4) |
+| 🥉 #3 | **SwiftMCP-4B (Standalone)** | Track 2 (`JSON`) | 80.67% | 96.94% | 98.08% | 96.15% | 86.08% | 1.92% | 100.00% | 7162 ms (T4) |
+| #4 | **SwiftMCP-4B (+Guardrail+1Shot)** | Track 2 (`System`) | **79.83%** | **96.94%** | **98.08%** | **96.15%** | **86.08%** | 1.92% | 100.00% | 7162 ms (T4) |
+| #5 | **SwiftMCP-1.7B (+Guardrail+1Shot)** | Track 2 (`System`) | **71.67%** | **92.78%** | **98.85%** | **99.23%** | **62.07%** | 0.77% | 99.72% | 3486 ms (T4) |
+| #6 | **SwiftMCP-1.7B (Standalone)** | Track 2 (`JSON`) | 71.33% | 93.06% | 98.85% | 99.23% | 62.07% | 0.77% | 99.44% | 3486 ms (T4) |
+| #7 | `MadeAgents Hammer2.1-3B` | Track 1 (`NativeTool`) | 77.33% | 80.83% | 80.38% | 79.23% | 70.97% *(T2: 0.0%)* | 15.00% | 86.94% *(T2)* | 1161 ms (A100) |
+| #8 | `Salesforce Llama-xLAM-2-8B-fc-r` | Track 1 (`NativeTool`) | 80.00% | 76.67% | 82.69% | 83.08% | 13.95% *(T2: 0.0%)* | 0.38% | 61.67% *(T2)* | 946 ms (A100) |
+| #9 | `Qwen3-8B (Base)` | Track 1 (`NativeTool`) | 78.67% | 76.94% | 83.46% | 83.08% | 0.00% *(T2: 20.8%)* | 0.00% | 100.00% *(T2)* | 1566 ms (A100) |
+| #10 | `Qwen3-4B-Instruct-2507 (Base)` | Track 1 (`NativeTool`) | 80.17% | 75.28% | 80.38% | 80.00% | 9.52% *(T2: 40.0%)* | 2.31% | 100.00% *(T2)* | 1407 ms (A100) |
+| #11 | `Qwen3-1.7B (Base)` | Track 1 (`NativeTool`) | 76.67% | 77.50% | 83.46% | 82.31% | 9.52% *(T2: 0.0%)* | 3.46% | 97.22% *(T2)* | 1029 ms (A100) |
+| #12 | `Salesforce xLAM-2-3B-fc-r` | Track 1 (`NativeTool`) | 72.00% | 75.56% | 78.85% | 76.15% | 29.79% *(T2: 22.9%)* | 11.15% | 11.67% *(T2)* | 1145 ms (A100) |
 
 <details>
 <summary><b>🔬 点击展开后训练帕累托消融实验（SFT vs. RPO-DPO vs. WARP）与指标说明</b></summary>
@@ -170,8 +170,9 @@ msgs = build_router_messages([
     {"name": "github__list_pulls", "description": "List PRs", "parameters": {"type": "object", "properties": {"owner": {"type": "string"}, "repo": {"type": "string"}}, "required": ["owner", "repo"]}}
 ], [{"role": "user", "content": "帮我列出 vitejs/vite 仓库的 PR"}])
 prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-out = model.generate(**tok(prompt, return_tensors="pt").to(model.device), max_new_tokens=192, do_sample=False)
-print(tok.decode(out[0], skip_special_tokens=True))
+inputs = tok(prompt, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=192, do_sample=False)
+print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 
 ---
@@ -195,6 +196,7 @@ print(tok.decode(out[0], skip_special_tokens=True))
 
 1. **专精路由而非长文创作**：SwiftMCP 关闭了 `<think>` 推理块以换取毫秒级工具路由与零幻觉参数提取；若需在工具执行后撰写万字长文报告，可在网关配置 `SWIFTMCP_FINAL_LLM_URL` 自动将总结阶段交由主对话大模型生成。
 2. **超大工具池边界（单轮 `>40` 个工具）**：训练序列长度为 `3,072`（重点覆盖单轮 `16–32` 个并发 MCP 工具）；当挂载上百个工具时建议按业务域拆分 Agent 或前置 Top-30 工具检索。
+3. **单权重直出 vs. 守护网关模式**：直接通过 Ollama 加载 GGUF 即可输出完整 `RouterDecision` JSON 契约；接入 `serve/api_gateway.py` 后可进一步解锁 `<5ms` 四层静态门禁、1-Shot 自动纠偏与原生 OpenAI `tool_calls` 流式 SSE 转换。
 
 ```bibtex
 @misc{swiftmcp2026,
