@@ -1,0 +1,32 @@
+{
+  "SwiftMCP-1.7B-Q8_0.gguf": {
+    "size_bytes": 1834422240,
+    "size_gb": 1.71,
+    "sha256": "9aae9f3e08461b2460358be66255592855075ba3a9539c5fa52f90231db43824"
+  },
+  "SwiftMCP-1.7B-Q4_K_M.gguf": {
+    "size_bytes": 1107404768,
+    "size_gb": 1.03,
+    "sha256": "b85fda5933f6012c88865589237d56503650463190d130fcd3abc4910b0f22f9"
+  },
+  "SwiftMCP-4B-Q8_0.gguf": {
+    "size_bytes": 4280400960,
+    "size_gb": 3.99,
+    "sha256": "489b2aa517bbccab64e67de14c209d4a5229678a6d26df4063592d5a2f39bd0f"
+  },
+  "SwiftMCP-4B-Q4_K_M.gguf": {
+    "size_bytes": 2497276480,
+    "size_gb": 2.33,
+    "sha256": "5bdde40c28cba5ee76215ff9ee9c94c8b7cdb739ca62add4d4f873c40359ff1c"
+  },
+  "SwiftMCP-8B-Q8_0.gguf": {
+    "size_bytes": 8709514368,
+    "size_gb": 8.11,
+    "sha256": "53496f90115dcee5ccde8eac1fcbb2f2a8e1679b6e74c2f8b0179f5ee3acea13"
+  },
+  "SwiftMCP-8B-Q4_K_M.gguf": {
+    "size_bytes": 5027779712,
+    "size_gb": 4.68,
+    "sha256": "549228047eb4c3c0581c6c74e52227886817c047e7f05e355b7d8cdad07f8146"
+  }
+}

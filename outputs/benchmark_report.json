@@ -1,0 +1,563 @@
+{
+  "swiftmcp": {
+    "1.7b": {
+      "size": "1.7b",
+      "variant": "warp80",
+      "composite_pareto_score": 82.034,
+      "repairs_triggered": {
+        "bfcl_600": 16,
+        "live_mcp_360": 2
+      },
+      "repairs_accepted": {
+        "bfcl_600": 8,
+        "live_mcp_360": 1
+      },
+      "standalone": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 71.33,
+          "bfcl_ast_call_acc": 79.25,
+          "bfcl_irrelevance_acc": 79.17,
+          "bfcl_miss_param_func_acc": 20.0,
+          "strict_json_pct": 99.67
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 93.06,
+          "live_mcp_ex": 98.85,
+          "en_ex": 98.46,
+          "zh_ex": 99.23,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 62.07,
+          "missing_params_exact": 45.0,
+          "false_refusal_rate": 0.77,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 100.0,
+          "strict_json_pct": 99.44
+        }
+      },
+      "system_guardrail_1shot": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 71.67,
+          "bfcl_ast_call_acc": 80.0,
+          "bfcl_irrelevance_acc": 78.33,
+          "bfcl_miss_param_func_acc": 20.0,
+          "strict_json_pct": 100.0
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 92.78,
+          "live_mcp_ex": 98.85,
+          "en_ex": 98.46,
+          "zh_ex": 99.23,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 62.07,
+          "missing_params_exact": 45.0,
+          "false_refusal_rate": 0.77,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 100.0,
+          "strict_json_pct": 99.72
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 3486.0,
+        "p95_ms": 4610.1,
+        "mean_ms": 3628.2,
+        "avg_output_chars": 195.6,
+        "eval_gpu": "Tesla T4"
+      },
+      "elapsed_sec": 1280.9
+    },
+    "4b": {
+      "size": "4b",
+      "variant": "dpo",
+      "composite_pareto_score": 89.874,
+      "repairs_triggered": {
+        "bfcl_600": 22,
+        "live_mcp_360": 0
+      },
+      "repairs_accepted": {
+        "bfcl_600": 12,
+        "live_mcp_360": 0
+      },
+      "standalone": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 80.67,
+          "bfcl_ast_call_acc": 83.5,
+          "bfcl_irrelevance_acc": 89.17,
+          "bfcl_miss_param_func_acc": 53.75,
+          "strict_json_pct": 97.67
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 96.94,
+          "live_mcp_ex": 98.08,
+          "en_ex": 100.0,
+          "zh_ex": 96.15,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 86.08,
+          "missing_params_exact": 85.0,
+          "false_refusal_rate": 1.92,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 100.0,
+          "strict_json_pct": 100.0
+        }
+      },
+      "system_guardrail_1shot": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 79.83,
+          "bfcl_ast_call_acc": 83.5,
+          "bfcl_irrelevance_acc": 87.5,
+          "bfcl_miss_param_func_acc": 50.0,
+          "strict_json_pct": 98.5
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 96.94,
+          "live_mcp_ex": 98.08,
+          "en_ex": 100.0,
+          "zh_ex": 96.15,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 86.08,
+          "missing_params_exact": 85.0,
+          "false_refusal_rate": 1.92,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 100.0,
+          "strict_json_pct": 100.0
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 7161.6,
+        "p95_ms": 9599.3,
+        "mean_ms": 7468.8,
+        "avg_output_chars": 196.3,
+        "eval_gpu": "Tesla T4"
+      },
+      "elapsed_sec": 2459.7
+    },
+    "8b": {
+      "size": "8b",
+      "variant": "dpo",
+      "composite_pareto_score": 90.897,
+      "repairs_triggered": {
+        "bfcl_600": 12,
+        "live_mcp_360": 0
+      },
+      "repairs_accepted": {
+        "bfcl_600": 4,
+        "live_mcp_360": 0
+      },
+      "standalone": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 80.67,
+          "bfcl_ast_call_acc": 86.0,
+          "bfcl_irrelevance_acc": 90.83,
+          "bfcl_miss_param_func_acc": 38.75,
+          "strict_json_pct": 99.33
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 97.5,
+          "live_mcp_ex": 100.0,
+          "en_ex": 100.0,
+          "zh_ex": 100.0,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 88.31,
+          "missing_params_exact": 85.0,
+          "false_refusal_rate": 0.0,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 100.0,
+          "strict_json_pct": 100.0
+        }
+      },
+      "system_guardrail_1shot": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 81.17,
+          "bfcl_ast_call_acc": 86.5,
+          "bfcl_irrelevance_acc": 90.83,
+          "bfcl_miss_param_func_acc": 40.0,
+          "strict_json_pct": 99.33
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 97.5,
+          "live_mcp_ex": 100.0,
+          "en_ex": 100.0,
+          "zh_ex": 100.0,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 88.31,
+          "missing_params_exact": 85.0,
+          "false_refusal_rate": 0.0,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 100.0,
+          "strict_json_pct": 100.0
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 9116.9,
+        "p95_ms": 11929.1,
+        "mean_ms": 9409.2,
+        "avg_output_chars": 196.3,
+        "eval_gpu": "Tesla T4"
+      },
+      "elapsed_sec": 3024.6
+    }
+  },
+  "selected_winners": {
+    "1.7b": "warp80",
+    "4b": "dpo",
+    "8b": "dpo"
+  },
+  "competitors": {
+    "hammer2_1_3b": {
+      "slug": "hammer2_1_3b",
+      "model_id": "MadeAgents/Hammer2.1-3b",
+      "display_name": "MadeAgents Hammer2.1-3B",
+      "tier": "3B-4B",
+      "peer_family": "hammer",
+      "track1_native_tool": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 77.33,
+          "bfcl_ast_call_acc": 83.75,
+          "bfcl_irrelevance_acc": 86.67,
+          "bfcl_miss_param_func_acc": 31.25,
+          "strict_json_pct": 100.0
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 80.83,
+          "live_mcp_ex": 80.38,
+          "en_ex": 81.54,
+          "zh_ex": 79.23,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 70.97,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 15.0,
+          "placeholder_leak_rate": 0.28,
+          "guardrail_valid_pct": 96.67,
+          "strict_json_pct": 100.0
+        }
+      },
+      "track2_strict_json": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 72.67,
+          "bfcl_ast_call_acc": 75.0,
+          "bfcl_irrelevance_acc": 74.17,
+          "bfcl_miss_param_func_acc": 58.75,
+          "strict_json_pct": 89.33
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 75.83,
+          "live_mcp_ex": 90.38,
+          "en_ex": 93.08,
+          "zh_ex": 87.69,
+          "namespace_trap_ex": 98.33,
+          "clarify_f1": 0.0,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 9.62,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 64.44,
+          "strict_json_pct": 86.94
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 1160.8,
+        "p95_ms": 1686.8,
+        "mean_ms": 958.9,
+        "avg_output_chars": 83.8
+      },
+      "elapsed_sec": 748.6
+    },
+    "qwen3_1_7b_base": {
+      "slug": "qwen3_1_7b_base",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "display_name": "Qwen3-1.7B (Base)",
+      "tier": "1B-2B",
+      "peer_family": "qwen_native",
+      "track1_native_tool": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 76.67,
+          "bfcl_ast_call_acc": 84.5,
+          "bfcl_irrelevance_acc": 83.33,
+          "bfcl_miss_param_func_acc": 27.5,
+          "strict_json_pct": 98.67
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 77.5,
+          "live_mcp_ex": 83.46,
+          "en_ex": 84.62,
+          "zh_ex": 82.31,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 9.52,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 3.46,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 93.61,
+          "strict_json_pct": 100.0
+        }
+      },
+      "track2_strict_json": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 70.67,
+          "bfcl_ast_call_acc": 75.5,
+          "bfcl_irrelevance_acc": 70.83,
+          "bfcl_miss_param_func_acc": 46.25,
+          "strict_json_pct": 95.0
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 75.83,
+          "live_mcp_ex": 81.92,
+          "en_ex": 83.85,
+          "zh_ex": 80.0,
+          "namespace_trap_ex": 43.33,
+          "clarify_f1": 0.0,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 16.54,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 15.0,
+          "strict_json_pct": 97.22
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 1029.3,
+        "p95_ms": 3731.9,
+        "mean_ms": 1218.8,
+        "avg_output_chars": 158.0
+      },
+      "elapsed_sec": 610.9
+    },
+    "qwen3_4b_2507_base": {
+      "slug": "qwen3_4b_2507_base",
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "display_name": "Qwen3-4B-Instruct-2507 (Base)",
+      "tier": "3B-4B",
+      "peer_family": "qwen_native",
+      "track1_native_tool": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 80.17,
+          "bfcl_ast_call_acc": 89.0,
+          "bfcl_irrelevance_acc": 86.67,
+          "bfcl_miss_param_func_acc": 26.25,
+          "strict_json_pct": 100.0
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 75.28,
+          "live_mcp_ex": 80.38,
+          "en_ex": 80.77,
+          "zh_ex": 80.0,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 9.52,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 2.31,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 90.83,
+          "strict_json_pct": 100.0
+        }
+      },
+      "track2_strict_json": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 76.5,
+          "bfcl_ast_call_acc": 82.25,
+          "bfcl_irrelevance_acc": 88.33,
+          "bfcl_miss_param_func_acc": 30.0,
+          "strict_json_pct": 98.17
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 90.83,
+          "live_mcp_ex": 100.0,
+          "en_ex": 100.0,
+          "zh_ex": 100.0,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 40.0,
+          "missing_params_exact": 17.5,
+          "false_refusal_rate": 0.0,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 19.72,
+          "strict_json_pct": 100.0
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 1407.3,
+        "p95_ms": 2016.0,
+        "mean_ms": 1525.1,
+        "avg_output_chars": 137.9
+      },
+      "elapsed_sec": 1362.9
+    },
+    "qwen3_8b_base": {
+      "slug": "qwen3_8b_base",
+      "model_id": "Qwen/Qwen3-8B",
+      "display_name": "Qwen3-8B (Base)",
+      "tier": "7B-8B",
+      "peer_family": "qwen_native",
+      "track1_native_tool": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 78.67,
+          "bfcl_ast_call_acc": 90.5,
+          "bfcl_irrelevance_acc": 81.67,
+          "bfcl_miss_param_func_acc": 15.0,
+          "strict_json_pct": 99.67
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 76.94,
+          "live_mcp_ex": 83.46,
+          "en_ex": 83.85,
+          "zh_ex": 83.08,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 0.0,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 0.0,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 90.0,
+          "strict_json_pct": 100.0
+        }
+      },
+      "track2_strict_json": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 77.17,
+          "bfcl_ast_call_acc": 89.5,
+          "bfcl_irrelevance_acc": 73.33,
+          "bfcl_miss_param_func_acc": 21.25,
+          "strict_json_pct": 97.83
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 88.33,
+          "live_mcp_ex": 100.0,
+          "en_ex": 100.0,
+          "zh_ex": 100.0,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 20.83,
+          "missing_params_exact": 2.5,
+          "false_refusal_rate": 0.0,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 17.78,
+          "strict_json_pct": 100.0
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 1566.3,
+        "p95_ms": 2160.2,
+        "mean_ms": 1643.5,
+        "avg_output_chars": 129.9
+      },
+      "elapsed_sec": 1470.8
+    },
+    "xlam_2_3b": {
+      "slug": "xlam_2_3b",
+      "model_id": "Salesforce/xLAM-2-3b-fc-r",
+      "display_name": "Salesforce xLAM-2-3B-fc-r",
+      "tier": "3B-4B",
+      "peer_family": "xlam",
+      "track1_native_tool": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 72.0,
+          "bfcl_ast_call_acc": 82.5,
+          "bfcl_irrelevance_acc": 70.0,
+          "bfcl_miss_param_func_acc": 22.5,
+          "strict_json_pct": 100.0
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 75.56,
+          "live_mcp_ex": 78.85,
+          "en_ex": 81.54,
+          "zh_ex": 76.15,
+          "namespace_trap_ex": 96.67,
+          "clarify_f1": 29.79,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 11.15,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 93.61,
+          "strict_json_pct": 100.0
+        }
+      },
+      "track2_strict_json": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 36.33,
+          "bfcl_ast_call_acc": 5.0,
+          "bfcl_irrelevance_acc": 99.17,
+          "bfcl_miss_param_func_acc": 98.75,
+          "strict_json_pct": 17.83
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 16.94,
+          "live_mcp_ex": 3.46,
+          "en_ex": 6.15,
+          "zh_ex": 0.77,
+          "namespace_trap_ex": 0.0,
+          "clarify_f1": 22.86,
+          "missing_params_exact": 10.0,
+          "false_refusal_rate": 96.54,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 90.28,
+          "strict_json_pct": 11.67
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 1144.7,
+        "p95_ms": 2550.5,
+        "mean_ms": 1337.1,
+        "avg_output_chars": 153.8
+      },
+      "elapsed_sec": 667.7
+    },
+    "xlam_2_8b": {
+      "slug": "xlam_2_8b",
+      "model_id": "Salesforce/Llama-xLAM-2-8b-fc-r",
+      "display_name": "Salesforce Llama-xLAM-2-8B-fc-r",
+      "tier": "7B-8B",
+      "peer_family": "xlam",
+      "track1_native_tool": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 80.0,
+          "bfcl_ast_call_acc": 85.75,
+          "bfcl_irrelevance_acc": 73.33,
+          "bfcl_miss_param_func_acc": 61.25,
+          "strict_json_pct": 100.0
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 76.67,
+          "live_mcp_ex": 82.69,
+          "en_ex": 82.31,
+          "zh_ex": 83.08,
+          "namespace_trap_ex": 100.0,
+          "clarify_f1": 13.95,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 0.38,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 91.39,
+          "strict_json_pct": 100.0
+        }
+      },
+      "track2_strict_json": {
+        "bfcl_600": {
+          "bfcl_overall_acc": 67.67,
+          "bfcl_ast_call_acc": 57.5,
+          "bfcl_irrelevance_acc": 80.0,
+          "bfcl_miss_param_func_acc": 100.0,
+          "strict_json_pct": 48.33
+        },
+        "live_mcp_360": {
+          "live_mcp_overall_acc": 65.28,
+          "live_mcp_ex": 70.0,
+          "en_ex": 80.77,
+          "zh_ex": 59.23,
+          "namespace_trap_ex": 60.0,
+          "clarify_f1": 0.0,
+          "missing_params_exact": 0.0,
+          "false_refusal_rate": 30.0,
+          "placeholder_leak_rate": 0.0,
+          "guardrail_valid_pct": 40.56,
+          "strict_json_pct": 61.67
+        }
+      },
+      "latency_bs1_20": {
+        "samples": 20,
+        "p50_ms": 946.4,
+        "p95_ms": 1261.3,
+        "mean_ms": 976.0,
+        "avg_output_chars": 104.7
+      },
+      "elapsed_sec": 1050.8
+    }
+  }
+}
