@@ -11,4 +11,5 @@ data/processed/
 outputs/*
 !outputs/*_report.json
 !outputs/checksums.json
+!outputs/HF_MODEL_CARD_*.md
 .DS_Store

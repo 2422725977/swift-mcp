@@ -61,7 +61,7 @@ flowchart LR
 1. **Suite A — `BFCL-600` 官方分层集**：覆盖 `simple`、`live_simple`、`multiple`、`live_multiple`、`parallel`、`parallel_multiple`、`irrelevance`、`live_irrelevance`、`multi_turn_miss_param` 与 `multi_turn_miss_func`。
 2. **Suite B — `SwiftMCP-Live-MCP-360`（`180 英文 + 180 中文`）**：内置 10 个确定性内存模拟 MCP 服务（40 个工具），直接运行模型预测调用比对真实状态快照（`Live-MCP EX`）。
 
-> **双轨公平准则**：所有外部垂类模型（`xLAM-2`、`Hammer2.1`、`Arch-Function`、`ToolACE-2`）及原始 `Qwen3` 基座均在 **Track 1 (`NativeTool`)** 下使用各自官方原生提示词与解析器打分，绝不因未输出自定义 JSON 信封而判 0 分；同时并列披露 Track 2 严格契约指标。
+> **双轨公平准则**：所有外部垂类模型（`xLAM-2`、`Hammer2.1`）及原始 `Qwen3` 三尺寸基座均在 **Track 1 (`NativeTool`)** 下使用各自官方原生提示词与解析器打分，绝不因未输出自定义 JSON 信封而判 0 分；同时并列披露 Track 2 严格契约指标。
 
 | 排名 | 模型 / 系统 | 评测轨道 | BFCL-600 总分 | Live-MCP-360 总分 | Live-MCP `EX` | 中文 `ZH EX` | 缺参追问 `F1` | 误拒率 | 严格契约率 | 单并发 `p50` |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

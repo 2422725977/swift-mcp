@@ -6,6 +6,7 @@ from collections import deque
 import hmac
 import json
 import os
+import threading
 import time
 from typing import Any, Iterator
 import uuid
@@ -26,6 +27,7 @@ app = FastAPI(
 
 _DEFAULT_ENGINE: SwiftMCPEngine | None = None
 _RATE_BUCKETS: dict[str, deque[float]] = {}
+_RATE_LOCK = threading.Lock()
 
 
 def get_engine() -> SwiftMCPEngine:
@@ -50,17 +52,22 @@ def verify_auth_and_rate_limit(
     rpm_limit = int(os.environ.get("SWIFTMCP_RATE_LIMIT_RPM", "600"))
     client_ip = request.client.host if request.client else "local"
     now = time.monotonic()
-    q = _RATE_BUCKETS.setdefault(client_ip, deque())
-    while q and (now - q[0]) > 60.0:
-        q.popleft()
-    if len(q) >= rpm_limit:
-        raise HTTPException(status_code=429, detail="Rate limit exceeded")
-    q.append(now)
+    with _RATE_LOCK:
+        if len(_RATE_BUCKETS) > 1024:
+            stale = [ip for ip, dq in _RATE_BUCKETS.items() if not dq or (now - dq[-1]) > 60.0]
+            for ip in stale:
+                _RATE_BUCKETS.pop(ip, None)
+        q = _RATE_BUCKETS.setdefault(client_ip, deque())
+        while q and (now - q[0]) > 60.0:
+            q.popleft()
+        if len(q) >= rpm_limit:
+            raise HTTPException(status_code=429, detail="Rate limit exceeded")
+        q.append(now)
 
 
 class ValidateRequest(BaseModel):
     tools: list[dict[str, Any]] = Field(default_factory=list)
-    decision: dict[str, Any]
+    decision: RouterDecision
     messages: list[dict[str, Any]] = Field(default_factory=list)
 
 
@@ -92,8 +99,7 @@ def list_models() -> dict[str, Any]:
 
 @app.post("/v1/validate", dependencies=[Depends(verify_auth_and_rate_limit)])
 def validate_endpoint(req: ValidateRequest) -> dict[str, Any]:
-    dec = RouterDecision.model_validate(req.decision)
-    res = validate_decision(dec, req.tools, req.messages)
+    res = validate_decision(req.decision, req.tools, req.messages)
     return {
         "valid": res.valid,
         "error_code": res.error_code,

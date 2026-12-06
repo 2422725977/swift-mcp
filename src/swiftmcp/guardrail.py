@@ -19,7 +19,7 @@ from typing import Any, Callable
 import fastjsonschema
 import jsonschema
 
-from swiftmcp.schema import RouterDecision, ToolCallItem
+from swiftmcp.schema import RouterDecision, ToolCallItem, coerce_content_text
 from swiftmcp.tool_normalizer import CanonicalTool, normalize_tool_list
 
 _PLACEHOLDER_EXACT = frozenset(
@@ -47,9 +47,9 @@ _PLACEHOLDER_EXACT = frozenset(
 
 _PLACEHOLDER_REGEXES = (
     re.compile(r"^<[a-zA-Z0-9_.\-\s]{1,48}>$"),
-    re.compile(r"^\{\{[a-zA-Z0-9_.\-\s]{1,48}\}\}$"),
+    re.compile(r"\{\{[a-zA-Z0-9_.\-\s]{1,48}\}\}"),
     re.compile(r"(?:^|[/\\])path/to/", re.IGNORECASE),
-    re.compile(r"@example\.(?:com|org|net)\b", re.IGNORECASE),
+    re.compile(r"(?:^|[\s/@.:])example\.(?:com|org|net)\b", re.IGNORECASE),
     re.compile(r"^your_[a-z0-9_]{2,}$", re.IGNORECASE),
 )
 
@@ -210,11 +210,16 @@ def _extract_executed_calls_and_context(
 
     for m in messages:
         role = str(m.get("role", "")).lower()
-        content = str(m.get("content") or "")
+        content = coerce_content_text(m.get("content"))
         if content:
             all_parts.append(content)
             if role == "user":
                 user_parts.append(content)
+        if role == "user":
+            # Duplicate-loop protection scopes strictly to the active turn's tool-call loop
+            pending_calls_by_id.clear()
+            last_batch_calls = []
+            executed_calls.clear()
 
         if role == "assistant" and isinstance(m.get("tool_calls"), list):
             last_batch_calls = []
@@ -274,6 +279,9 @@ def validate_decision(
     valid_names = list(tool_map.keys())
 
     # 0. Contract State Invariants
+    if len(decision.plan) > 80:
+        return _fail(t0, "CONTRACT_INVARIANT_ERROR", f"'plan' exceeds concise budget ({len(decision.plan)} chars > 80).")
+
     if decision.action == "tool_call":
         if not decision.tool_calls:
             return _fail(t0, "CONTRACT_INVARIANT_ERROR", "action='tool_call' requires at least one item in 'tool_calls'.")
@@ -292,7 +300,7 @@ def validate_decision(
             return _fail(
                 t0,
                 "CONTRACT_INVARIANT_ERROR",
-                f"action='clarify' requires a valid 'target_tool' from Available Tools (got {decision.target_tool!r}).{hint_str}",
+                f"action='clarify' requires a valid 'target_tool' from Available Tools (got {decision.target_tool!r}), or set action='direct_reply' if no matching tool is available.{hint_str}",
             )
         target_props = (tool_map[decision.target_tool].parameters.get("properties") or {})
         if not decision.missing_params:
@@ -318,9 +326,6 @@ def validate_decision(
         if not decision.response.strip():
             return _fail(t0, "CONTRACT_INVARIANT_ERROR", "action='direct_reply' requires non-empty 'response'.")
         return GuardrailResult(valid=True, error_code=None, errors=[], latency_ms=round((time.perf_counter() - t0) * 1000.0, 4))
-
-    if len(decision.plan) > 80:
-        return _fail(t0, "CONTRACT_INVARIANT_ERROR", f"'plan' exceeds concise budget ({len(decision.plan)} chars > 80).")
 
     context_lower, user_text, executed_calls = _extract_executed_calls_and_context(messages, tool_map)
     has_universal_intent = bool(_UNIVERSAL_QUANTIFIER_RE.search(user_text))

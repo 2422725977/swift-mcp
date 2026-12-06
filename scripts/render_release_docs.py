@@ -235,7 +235,7 @@ Evaluated across **`960` held-out test cases** (`0` training prompt overlap cryp
 1. **Suite A — `BFCL-600` Official Stratified (`gorilla-llm/Berkeley-Function-Calling-Leaderboard`)**: `simple`, `live_simple`, `multiple`, `live_multiple`, `parallel`, `parallel_multiple`, `irrelevance`, `live_irrelevance`, `multi_turn_miss_param`, and `multi_turn_miss_func`.
 2. **Suite B — `SwiftMCP-Live-MCP-360` (`180 EN + 180 ZH`)**: 10 deterministic in-memory MCP servers (`40` tools) testing 20–32-tool high-noise execution equivalence (`EX`), 3-way contrastive missing-param clarification, namespace collisions, and post-tool loop termination.
 
-> **Two-Track Fairness Protocol**: External specialists (`xLAM-2`, `Hammer2.1`, `Arch-Function`, `ToolACE-2`, and base `Qwen3`) are scored in **Track 1 (`NativeTool`)** using each model's own documented tool prompt and native output parser (`<tool_call>`, JSON array, backtick JSON, or `[func(k=v)]`), never penalizing them as `0%` for not emitting SwiftMCP's JSON envelope; Track 2 strict contract compliance is reported alongside.
+> **Two-Track Fairness Protocol**: External specialists (`xLAM-2`, `Hammer2.1`, and base `Qwen3` across `1.7B`–`8B`) are scored in **Track 1 (`NativeTool`)** using each model's own documented tool prompt and native output parser (`<tool_call>`, JSON array, or backtick JSON), never penalizing them as `0%` for not emitting SwiftMCP's JSON envelope; Track 2 strict contract compliance is reported alongside.
 
 {lb_en}
 
@@ -435,7 +435,7 @@ flowchart LR
 1. **Suite A — `BFCL-600` 官方分层集**：覆盖 `simple`、`live_simple`、`multiple`、`live_multiple`、`parallel`、`parallel_multiple`、`irrelevance`、`live_irrelevance`、`multi_turn_miss_param` 与 `multi_turn_miss_func`。
 2. **Suite B — `SwiftMCP-Live-MCP-360`（`180 英文 + 180 中文`）**：内置 10 个确定性内存模拟 MCP 服务（40 个工具），直接运行模型预测调用比对真实状态快照（`Live-MCP EX`）。
 
-> **双轨公平准则**：所有外部垂类模型（`xLAM-2`、`Hammer2.1`、`Arch-Function`、`ToolACE-2`）及原始 `Qwen3` 基座均在 **Track 1 (`NativeTool`)** 下使用各自官方原生提示词与解析器打分，绝不因未输出自定义 JSON 信封而判 0 分；同时并列披露 Track 2 严格契约指标。
+> **双轨公平准则**：所有外部垂类模型（`xLAM-2`、`Hammer2.1`）及原始 `Qwen3` 三尺寸基座均在 **Track 1 (`NativeTool`)** 下使用各自官方原生提示词与解析器打分，绝不因未输出自定义 JSON 信封而判 0 分；同时并列披露 Track 2 严格契约指标。
 
 {lb_zh}
 

@@ -247,7 +247,7 @@ def _score_bfcl_suite(
         if parse_ok:
             parse_ok_hits += 1
         cat = row["category"]
-        matched = score_bfcl_ast_match(pred, row["possible_answers"], cat)
+        matched = score_bfcl_ast_match(pred, row["possible_answers"], cat, parse_ok=(parse_ok if peer_family == "swiftmcp" else True))
         g_res = validate_decision(pred, row["tools"], row["messages"])
         if matched:
             overall_hits += 1
@@ -313,7 +313,7 @@ def _score_live_mcp_suite(
         pred, parse_ok = parse_peer_native_output(peer_family, raw)
         if parse_ok:
             parse_ok_cnt += 1
-        rec = score_live_mcp_case(case, pred, track=track)
+        rec = score_live_mcp_case(case, pred, track=track, parse_ok=(parse_ok if track == "strict_json" else True))
         g_res = validate_decision(pred, case.tools, case.messages)
         rec["parse_ok"] = parse_ok
         rec["error_code"] = g_res.error_code

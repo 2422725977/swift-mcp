@@ -61,7 +61,7 @@ Evaluated across **`960` held-out test cases** (`0` training prompt overlap cryp
 1. **Suite A — `BFCL-600` Official Stratified (`gorilla-llm/Berkeley-Function-Calling-Leaderboard`)**: `simple`, `live_simple`, `multiple`, `live_multiple`, `parallel`, `parallel_multiple`, `irrelevance`, `live_irrelevance`, `multi_turn_miss_param`, and `multi_turn_miss_func`.
 2. **Suite B — `SwiftMCP-Live-MCP-360` (`180 EN + 180 ZH`)**: 10 deterministic in-memory MCP servers (`40` tools) testing 20–32-tool high-noise execution equivalence (`EX`), 3-way contrastive missing-param clarification, namespace collisions, and post-tool loop termination.
 
-> **Two-Track Fairness Protocol**: External specialists (`xLAM-2`, `Hammer2.1`, `Arch-Function`, `ToolACE-2`, and base `Qwen3`) are scored in **Track 1 (`NativeTool`)** using each model's own documented tool prompt and native output parser (`<tool_call>`, JSON array, backtick JSON, or `[func(k=v)]`), never penalizing them as `0%` for not emitting SwiftMCP's JSON envelope; Track 2 strict contract compliance is reported alongside.
+> **Two-Track Fairness Protocol**: External specialists (`xLAM-2`, `Hammer2.1`, and base `Qwen3` across `1.7B`–`8B`) are scored in **Track 1 (`NativeTool`)** using each model's own documented tool prompt and native output parser (`<tool_call>`, JSON array, or backtick JSON), never penalizing them as `0%` for not emitting SwiftMCP's JSON envelope; Track 2 strict contract compliance is reported alongside.
 
 | Rank | Model / System | Eval Track | BFCL-600 Overall | Live-MCP-360 Overall | Live-MCP `EX` | Chinese `ZH EX` | Clarify `F1` | False Refusal | Strict JSON % | `bs=1` `p50` |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

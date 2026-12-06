@@ -51,39 +51,42 @@ def build_and_push_private_dataset() -> None:
         shutil.rmtree(staging)
     staging.mkdir(parents=True, exist_ok=True)
 
-    # 1. Pack data/processed/*.jsonl + manifest.json
-    data_dir = REPO_ROOT / "data" / "processed"
-    with tarfile.open(staging / "data_processed.tar.gz", "w:gz", compresslevel=6) as tf:
-        for p in sorted(data_dir.glob("*")):
-            if p.is_file():
-                tf.add(str(p), arcname=p.name)
+    try:
+        # 1. Pack data/processed/*.jsonl + manifest.json
+        data_dir = REPO_ROOT / "data" / "processed"
+        with tarfile.open(staging / "data_processed.tar.gz", "w:gz", compresslevel=6) as tf:
+            for p in sorted(data_dir.glob("*")):
+                if p.is_file():
+                    tf.add(str(p), arcname=p.name)
 
-    # 2. Pack src/swiftmcp
-    with tarfile.open(staging / "swiftmcp_src.tar.gz", "w:gz", compresslevel=6) as tf:
-        tf.add(str(REPO_ROOT / "src"), arcname="src")
+        # 2. Pack src/swiftmcp
+        with tarfile.open(staging / "swiftmcp_src.tar.gz", "w:gz", compresslevel=6) as tf:
+            tf.add(str(REPO_ROOT / "src"), arcname="src")
 
-    # 3. Modelfiles + HF token (strictly private Kaggle dataset)
-    modelfiles = {
-        sz: (REPO_ROOT / f"Modelfile.{sz}").read_text(encoding="utf-8")
-        for sz in ("1.7b", "4b", "8b")
-    }
-    (staging / "modelfiles.json").write_text(json.dumps(modelfiles, ensure_ascii=False, indent=2), encoding="utf-8")
-    (staging / "hf_token.txt").write_text(_resolve_hf_token(), encoding="utf-8")
+        # 3. Modelfiles + HF token (strictly private Kaggle dataset, wiped immediately in finally)
+        modelfiles = {
+            sz: (REPO_ROOT / f"Modelfile.{sz}").read_text(encoding="utf-8")
+            for sz in ("1.7b", "4b", "8b")
+        }
+        (staging / "modelfiles.json").write_text(json.dumps(modelfiles, ensure_ascii=False, indent=2), encoding="utf-8")
+        (staging / "hf_token.txt").write_text(_resolve_hf_token(), encoding="utf-8")
 
-    meta = {
-        "title": "SwiftMCP Private Training Bundle",
-        "id": DATASET_SLUG,
-        "licenses": [{"name": "Apache 2.0"}],
-    }
-    (staging / "dataset-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+        meta = {
+            "title": "SwiftMCP Private Training Bundle",
+            "id": DATASET_SLUG,
+            "licenses": [{"name": "Apache 2.0"}],
+        }
+        (staging / "dataset-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
-    chk = subprocess.run([KAGGLE_BIN, "datasets", "status", DATASET_SLUG], capture_output=True, text=True)
-    if chk.returncode == 0 and ("ready" in chk.stdout.lower() or "pending" in chk.stdout.lower()):
-        print(f"[DATASET] Updating existing private dataset {DATASET_SLUG}...")
-        subprocess.run([KAGGLE_BIN, "datasets", "version", "-p", str(staging), "-m", "Update SwiftMCP bundle"], check=True)
-    else:
-        print(f"[DATASET] Creating new private dataset {DATASET_SLUG}...")
-        subprocess.run([KAGGLE_BIN, "datasets", "create", "-p", str(staging)], check=True)
+        chk = subprocess.run([KAGGLE_BIN, "datasets", "status", DATASET_SLUG], capture_output=True, text=True)
+        if chk.returncode == 0 and ("ready" in chk.stdout.lower() or "pending" in chk.stdout.lower()):
+            print(f"[DATASET] Updating existing private dataset {DATASET_SLUG}...")
+            subprocess.run([KAGGLE_BIN, "datasets", "version", "-p", str(staging), "-m", "Update SwiftMCP bundle"], check=True)
+        else:
+            print(f"[DATASET] Creating new private dataset {DATASET_SLUG}...")
+            subprocess.run([KAGGLE_BIN, "datasets", "create", "-p", str(staging)], check=True)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
     _wait_dataset_ready(timeout_sec=180)
 
 
@@ -94,8 +97,8 @@ def push_gpu_kernels(only_slug: str | None = None) -> None:
         raise RuntimeError(f"Expected {target_marker!r} in scripts/kaggle_train_entry.py")
 
     kernels = [
-        ("swiftmcp-train-1-7b-and-4b-dual-t4", "SwiftMCP Train 1.7B and 4B Dual T4", "single_4b", True),
-        ("swiftmcp-train-8b-dual-t4", "SwiftMCP Train 8B Dual T4", "finish_8b_then_4b", True),
+        ("swiftmcp-train-1-7b-and-4b-dual-t4", "SwiftMCP Train 1.7B and 4B Dual T4", "dual_1_7b_4b", True),
+        ("swiftmcp-train-8b-dual-t4", "SwiftMCP Train 8B Dual T4", "single_8b", True),
         ("swiftmcp-cpu-gguf-export", "SwiftMCP CPU GGUF Export", "cpu_gguf_export", False),
     ]
     for slug, title, mode, use_gpu in kernels:

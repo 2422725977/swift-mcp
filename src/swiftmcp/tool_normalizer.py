@@ -32,16 +32,11 @@ _TYPE_ALIASES: dict[str, str | None] = {
     "any": None,
 }
 
-_JSON_SCHEMA_META_KEYS = {
-    "type",
-    "properties",
-    "required",
-    "additionalProperties",
-    "description",
-    "title",
+_STRICT_SCHEMA_META_KEYS = {
     "$schema",
     "$defs",
     "definitions",
+    "additionalProperties",
     "allOf",
     "anyOf",
     "oneOf",
@@ -142,7 +137,11 @@ def _is_flat_xlam_param_map(raw_params: dict[str, Any]) -> bool:
     """Detect xLAM/APIGen flat parameter dicts: {'city': {'type': 'str', 'description': '...'}}."""
     if not raw_params:
         return False
-    if any(k in _JSON_SCHEMA_META_KEYS for k in raw_params):
+    if any(k in _STRICT_SCHEMA_META_KEYS for k in raw_params):
+        return False
+    if isinstance(raw_params.get("properties"), dict) or isinstance(raw_params.get("required"), list):
+        return False
+    if isinstance(raw_params.get("type"), (str, list)):
         return False
     return all(isinstance(v, dict) and ("type" in v or "description" in v or "default" in v) for v in raw_params.values())
 

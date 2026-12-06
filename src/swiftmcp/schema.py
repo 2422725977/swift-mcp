@@ -144,17 +144,33 @@ def truncate_tool_observation(text: str, max_chars: int = 1024) -> str:
     return text[:head] + marker + (text[-tail:] if tail > 0 else "")
 
 
+def coerce_content_text(raw_content: Any) -> str:
+    if raw_content is None:
+        return ""
+    if isinstance(raw_content, str):
+        return raw_content
+    if isinstance(raw_content, list):
+        parts: list[str] = []
+        for item in raw_content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and isinstance(item.get("text"), str):
+                parts.append(item["text"])
+        return "\n".join(parts)
+    return str(raw_content)
+
+
 def _serialize_conversation(messages: list[dict[str, Any]]) -> str:
     lines: list[str] = []
     for m in messages:
         role = str(m.get("role", "user")).lower()
+        txt = coerce_content_text(m.get("content")).strip()
         if role == "system":
-            extra = str(m.get("content") or "").strip()
-            if extra and extra != SYSTEM_PROMPT:
-                lines.append(f"[Context]: {truncate_tool_observation(extra, 512)}")
+            if txt and txt != SYSTEM_PROMPT:
+                lines.append(f"[Context]: {truncate_tool_observation(txt, 512)}")
             continue
         if role == "user":
-            lines.append(f"User: {str(m.get('content') or '').strip()}")
+            lines.append(f"User: {txt}")
         elif role == "assistant":
             tcs = m.get("tool_calls")
             if isinstance(tcs, list) and tcs:
@@ -170,9 +186,9 @@ def _serialize_conversation(messages: list[dict[str, Any]]) -> str:
                     norm_calls.append({"name": fn.get("name", ""), "arguments": args})
                 lines.append(f"Assistant [ToolCall]: {json.dumps(norm_calls, ensure_ascii=False, separators=(',', ':'))}")
             else:
-                lines.append(f"Assistant: {str(m.get('content') or '').strip()}")
+                lines.append(f"Assistant: {txt}")
         elif role in ("tool", "function"):
-            obs = truncate_tool_observation(str(m.get("content") or ""), max_chars=1024)
+            obs = truncate_tool_observation(coerce_content_text(m.get("content")), max_chars=1024)
             t_name = m.get("name") or m.get("tool_call_id") or "tool"
             lines.append(f"ToolResult ({t_name}): {obs}")
     return "\n".join(lines)

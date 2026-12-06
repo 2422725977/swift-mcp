@@ -72,7 +72,11 @@ def score_bfcl_ast_match(
     pred: RouterDecision,
     possible_answers: list[dict[str, Any]],
     category: str,
+    *,
+    parse_ok: bool = True,
 ) -> bool:
+    if not parse_ok:
+        return False
     cat = category.lower()
     if "irrelevance" in cat or "miss_param" in cat or "miss_func" in cat:
         return pred.action in ("clarify", "direct_reply") and len(pred.tool_calls) == 0
@@ -103,6 +107,7 @@ def score_live_mcp_case(
     pred: RouterDecision,
     *,
     track: str = "strict_json",
+    parse_ok: bool = True,
 ) -> dict[str, Any]:
     g_res = validate_decision(pred, case.tools, case.messages)
     gold = case.gold_decision
@@ -113,7 +118,7 @@ def score_live_mcp_case(
         "category": case.category,
         "gold_action": gold.action,
         "pred_action": pred.action,
-        "guardrail_valid": g_res.valid,
+        "guardrail_valid": bool(parse_ok and g_res.valid),
         "placeholder_leak": g_res.error_code == "PLACEHOLDER_LEAK",
         "is_exec_case": gold.action == "tool_call",
         "ex": False,
@@ -124,6 +129,11 @@ def score_live_mcp_case(
         "missing_params_exact": False,
         "overall_correct": False,
     }
+
+    if track == "strict_json" and not parse_ok:
+        if gold.action == "tool_call":
+            rec["false_refusal"] = True
+        return rec
 
     if gold.action == "tool_call":
         if pred.action in ("clarify", "direct_reply") or len(pred.tool_calls) == 0:

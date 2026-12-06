@@ -1000,7 +1000,7 @@ def run_eval_and_export_stage(
             if pk:
                 pk_h += 1
             cat = row["category"]
-            m = score_bfcl_ast_match(pred, row["possible_answers"], cat)
+            m = score_bfcl_ast_match(pred, row["possible_answers"], cat, parse_ok=pk)
             gr = validate_decision(pred, row["tools"], row["messages"])
             if m:
                 ov_h += 1
@@ -1038,7 +1038,7 @@ def run_eval_and_export_stage(
             )
             pred, pk = parse_peer_native_output("swiftmcp", raw)
             pk_h += int(pk)
-            rec = score_live_mcp_case(case, pred, track="strict_json")
+            rec = score_live_mcp_case(case, pred, track="strict_json", parse_ok=pk)
             gr = validate_decision(pred, case.tools, case.messages)
             rec["parse_ok"] = pk
             rec["error_code"] = gr.error_code

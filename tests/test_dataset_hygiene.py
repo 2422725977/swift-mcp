@@ -1,16 +1,25 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import pytest
 
 MANIFEST_PATH = Path(__file__).resolve().parents[1] / "data" / "processed" / "manifest.json"
 
 
+def _require_or_skip_manifest() -> Path:
+    if not MANIFEST_PATH.exists():
+        if os.environ.get("SWIFTMCP_REQUIRE_DATASET") == "1":
+            raise AssertionError(f"Missing {MANIFEST_PATH} — run scripts/build_dataset.py first")
+        pytest.skip(f"Processed dataset not present at {MANIFEST_PATH} (gitignored in fresh clone)")
+    return MANIFEST_PATH
+
+
 @pytest.fixture(scope="module")
 def manifest() -> dict:
-    assert MANIFEST_PATH.exists(), f"Missing {MANIFEST_PATH} — run scripts/build_dataset.py first"
-    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    p = _require_or_skip_manifest()
+    return json.loads(p.read_text(encoding="utf-8"))
 
 
 def test_dataset_manifest_zero_leakage_and_contract_purity(manifest):
@@ -33,7 +42,7 @@ def test_dataset_manifest_zero_leakage_and_contract_purity(manifest):
 def test_sampled_processed_jsonl_rows_parse_and_validate():
     from swiftmcp.schema import parse_router_output
 
-    base = MANIFEST_PATH.parent
+    base = _require_or_skip_manifest().parent
     for fname in ("train_sft.jsonl", "val_sft.jsonl"):
         p = base / fname
         assert p.exists()
